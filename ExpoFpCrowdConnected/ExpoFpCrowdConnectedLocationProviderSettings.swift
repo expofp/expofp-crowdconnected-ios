@@ -53,21 +53,27 @@ public struct ExpoFpCrowdConnectedLocationProviderSettings {
         trackingMode: LocationTrackingMode,
         isHeadingEnabled: Bool,
         aliases: [String: String] = [:]
-    ) throws(ExpoFpError) {
+    ) throws(ExpoFpOperationalError) {
 
         let appKey = appKey.replacingOccurrences(of: " ", with: "")
-        if appKey.isEmpty { throw ExpoFpError.locationProviderError(message: Self.message(for: .missingAppKey)) }
+        guard !appKey.isEmpty else {
+            throw ExpoFpOperationalError.locationProviderError(message: Self.message(for: .missingAppKey))
+        }
 
         let clientId = clientId.replacingOccurrences(of: " ", with: "")
-        if clientId.isEmpty { throw ExpoFpError.locationProviderError(message: Self.message(for: .missingClientId)) }
+        guard !clientId.isEmpty else {
+            throw ExpoFpOperationalError.locationProviderError(message: Self.message(for: .missingClientId))
+        }
 
         let clientSecret = clientSecret.replacingOccurrences(of: " ", with: "")
-        if clientSecret.isEmpty { throw ExpoFpError.locationProviderError(message: Self.message(for: .missingClientSecret)) }
+        guard !clientSecret.isEmpty else {
+            throw ExpoFpOperationalError.locationProviderError(message: Self.message(for: .missingClientSecret))
+        }
 
         self.credentials = Credentials(appKey: appKey, clientId: clientId, clientSecret: clientSecret)
 
-        if modules.isEmpty || (modules.count == 1 && modules.first == .coreBluetooth) {
-            throw ExpoFpError.locationProviderError(message: Self.message(for: .noModulesAreActive))
+        guard modules.contains(where: \.isPositioningModule) else {
+            throw ExpoFpOperationalError.locationProviderError(message: Self.message(for: .noModulesAreActive))
         }
 
         if modules.contains(where: \.isBluetoothEnabled) { try Self.checkBluetoothPermissions() }
@@ -82,29 +88,39 @@ public struct ExpoFpCrowdConnectedLocationProviderSettings {
 
     // MARK: - Check Permission Methods
 
-    private static func checkLocationPermissions(for mode: LocationTrackingMode) throws(ExpoFpError) {
+    private static func checkLocationPermissions(for mode: LocationTrackingMode) throws(ExpoFpOperationalError) {
         guard checkDescription(for: .locationWhenInUse) else {
-            throw ExpoFpError.locationProviderError(message: Self.message(for: .missingWhileInUseLocationPermissionItem))
+            throw ExpoFpOperationalError.locationProviderError(
+                message: Self.message(for: .missingWhileInUseLocationPermissionItem)
+            )
         }
 
         guard mode.isAllowedInBackground else { return }
 
         guard checkDescription(for: .locationAlwaysAndWhenInUse) else {
-            throw ExpoFpError.locationProviderError(message: Self.message(for: .missingAlwaysLocationPermissionItem))
+            throw ExpoFpOperationalError.locationProviderError(
+                message: Self.message(for: .missingAlwaysLocationPermissionItem)
+            )
         }
 
         guard checkBackgroundMode(.location) else {
-            throw ExpoFpError.locationProviderError(message: Self.message(for: .missingLocationBackgroundModeItem))
+            throw ExpoFpOperationalError.locationProviderError(
+                message: Self.message(for: .missingLocationBackgroundModeItem)
+            )
         }
     }
 
-    private static func checkBluetoothPermissions() throws(ExpoFpError) {
+    private static func checkBluetoothPermissions() throws(ExpoFpOperationalError) {
         guard checkDescription(for: .bluetoothAlwaysUsage) else {
-            throw ExpoFpError.locationProviderError(message: Self.message(for: .missingBluetoothPermissionItem))
+            throw ExpoFpOperationalError.locationProviderError(
+                message: Self.message(for: .missingBluetoothPermissionItem)
+            )
         }
 
         guard checkBackgroundMode(.bluetooth) else {
-            throw ExpoFpError.locationProviderError(message: Self.message(for: .missingBluetoothBackgroundModeItem))
+            throw ExpoFpOperationalError.locationProviderError(
+                message: Self.message(for: .missingBluetoothBackgroundModeItem)
+            )
         }
     }
 
