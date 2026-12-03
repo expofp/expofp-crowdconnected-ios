@@ -3,7 +3,7 @@
 Source of truth for automated PR review. `CLAUDE.md` is extra context only; this file wins on conflict.
 
 The project is **`ExpoFpCrowdConnected`** — a small Swift package (3 files, ~350 lines) that adapts the
-CrowdConnected SDK to ExpoFP's `IExpoFpLocationProvider`. It is **published** via SPM (and legacy CocoaPods),
+CrowdConnected SDK to ExpoFP's `IExpoFpLocationProvider`. It is **published** via SPM,
 so its public API is a contract with consumer apps. There are no tests: review is the only safety net.
 
 Comments must be conservative, actionable, and anchored to the diff.
@@ -18,7 +18,7 @@ introduces a real correctness or maintainability risk.
 2. Delegate correctness — `CrowdConnectedDelegate` and `CLLocationManagerDelegate`
 3. Start/stop lifecycle: timeout task, permission requests, heading updates
 4. `ExpoFpCrowdConnectedLocationProviderSettings` validation
-5. Dependency versions across `Package.swift`, the podspec and `README.md`
+5. Dependency versions across `Package.swift` and `README.md`
 6. Doc comments and README parity for public API changes
 7. Scope discipline
 
@@ -44,8 +44,9 @@ Modifiers must be on the same line as `@claude`; only OWNER/MEMBER may trigger.
 **light** — first-pass on newly introduced issues in the diff. Skip speculative and cross-file concerns unless the
 PR touches public API, delegate callbacks, or dependency versions.
 
-**deep** — full Review Priority list, plus: threading of delegate callbacks (CrowdConnected fires on a background
-thread; ExpoFP delegate consumers expect main-thread updates), `Task`/`[weak self]` capture in the timeout logic,
+**deep** — full Review Priority list, plus: threading of delegate callbacks (CrowdConnected calls `CrowdConnectedDelegate`
+on the main thread — checked on a device, CrowdConnected does not document it; the `@MainActor` conformance relies
+on this), `Task`/`[weak self]` capture in the timeout logic,
 and whether the CrowdConnected version pin still matches the API being called.
 
 ---
@@ -81,7 +82,7 @@ Flag:
 
 # Settings validation
 
-The settings `init` (typed `throws(ExpoFpError)`) is the only guard against a misconfigured host app. Flag:
+The settings `init` (typed `throws(ExpoFpOperationalError)`) is the only guard against a misconfigured host app. Flag:
 
 - Typos or changes to the raw Info.plist key strings (`NSLocationWhenInUseUsageDescription`,
   `NSLocationAlwaysAndWhenInUseUsageDescription`, `NSBluetoothAlwaysUsageDescription`, `UIBackgroundModes`,
@@ -96,9 +97,6 @@ The settings `init` (typed `throws(ExpoFpError)`) is the only guard against a mi
 - `Package.swift` pins `crowdconnected-sdk-swift-spm` with `exact:` — deliberate, since CrowdConnected ships
   binary frameworks. Flag a switch to a range, branch, or revision, and flag a version bump that is not the stated
   subject of the PR.
-- `ExpoFpCrowdConnected.podspec` intentionally lags: CocoaPods is frozen at 5.1.5 / CrowdConnected 2.3.0. Do not
-  flag the mismatch as a bug; **do** flag a podspec dependency edit that is inconsistent with that (🟡) or a
-  `spec.version` that no longer matches the tag being released.
 - SPM version bumps must land in `Package.swift`, and — if the README's SPM snippet is stale — the README too
   (`publish.sh` rewrites it at release time).
 - New dependencies are almost always wrong: this package exists to stay a thin wrapper.

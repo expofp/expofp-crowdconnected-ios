@@ -112,8 +112,8 @@ public final class ExpoFpCrowdConnectedLocationProvider: NSObject, IExpoFpLocati
             try await Task.sleep(nanoseconds: 65 * 1_000_000_000) // 65 seconds
             guard !Task.isCancelled else { return }
 
-            let error = ExpoFpError.locationProviderError(message: (self?.deviceIdDescription ?? "") + "Start Timeout!")
-            self?.expoFpLocationProviderDelegate?.errorOccurred(error, from: .crowdConnected)
+            let message = (self?.deviceIdDescription ?? "") + "Start Timeout!"
+            self?.expoFpLocationProviderDelegate?.errorOccurred(nil, message: message, from: .crowdConnected)
 
             self?.stopUpdatingLocation()
             self?.startUpdatingLocation()
@@ -147,8 +147,7 @@ extension ExpoFpCrowdConnectedLocationProvider: @MainActor CLLocationManagerDele
         }
 
         errorMessage.map {
-            let message = deviceIdDescription + $0
-            return expoFpLocationProviderDelegate?.errorOccurred(.locationProviderError(message: message), from: .crowdConnected)
+            expoFpLocationProviderDelegate?.errorOccurred(nil, message: deviceIdDescription + $0, from: .crowdConnected)
         }
     }
 }
@@ -170,8 +169,8 @@ extension ExpoFpCrowdConnectedLocationProvider: @MainActor CrowdConnectedDelegat
     public func locationProvider(_ crowdConnected: CrowdConnected, didStartFailure errorCode: ErrorCode) {
         stopUpdatingLocation()
 
-        let error = ExpoFpError.locationProviderError(message: deviceIdDescription + errorCode.description)
-        expoFpLocationProviderDelegate?.errorOccurred(error, from: .crowdConnected)
+        let message = deviceIdDescription + errorCode.description
+        expoFpLocationProviderDelegate?.errorOccurred(errorCode, message: message, from: .crowdConnected)
     }
 
     public func locationProvider(_ crowdConnected: CrowdConnected, didUpdateLocation location: Location) {

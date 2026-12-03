@@ -47,7 +47,7 @@ jobs:
           # Modifiers must appear on the same line as @claude; subsequent lines are
           # ignored so that words like "focus:" elsewhere in the comment do not trigger
           # parsing.
-          MODEL="claude-sonnet-5"
+          MODEL="claude-sonnet-5-5"
           MAX_TURNS="35"
           MODEL_KEY="sonnet"
           FOCUS=""
@@ -57,7 +57,7 @@ jobs:
           # First word after @claude (whitespace-separated).
           FIRST=$(printf '%s' "$FIRST_LINE" | sed -nE 's/^@claude[[:space:]]+([^[:space:]]+).*/\1/p')
           if [ "$FIRST" = "deep" ]; then
-            MODEL="claude-opus-5"
+            MODEL="claude-opus-5-5"
             MAX_TURNS="50"
             MODEL_KEY="opus"
           fi

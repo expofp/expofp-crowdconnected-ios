@@ -15,6 +15,7 @@ extension LocationTrackingMode {
 
 extension Module {
     var isBluetoothEnabled: Bool { self == .coreBluetooth }
+    var isPositioningModule: Bool { self == .geo || self == .ips }
 }
 
 extension ExpoFpPosition {
